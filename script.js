@@ -1,4 +1,18 @@
-const FilePath = "./recipies.json";
+const FILE_PATH = "./recipies.json";
 const recipieDisplay = document.getElementById("recipieDisplay");
+let recipieJSON = [];
 
-fetch(FilePath).then((response)=>response.json()).then((json)=>console.log(json));
+
+function addListElement(recipie){
+    console.log(recipie);
+}
+
+function populateList(){
+    recipieJSON.forEach(addListElement);
+}
+
+async function setJson(){
+    recipieJSON = await fetch(FILE_PATH).then(response=>response.json());
+    console.log(recipieJSON);
+    populateList();
+}

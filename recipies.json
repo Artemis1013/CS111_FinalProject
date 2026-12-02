@@ -1,4 +1,8 @@
-{
-    "test1": [1,2,3],
-    "test2": [4,5,6]
-}
+[
+    {"name": "recipie1", 
+    "cost": [{"mat1": "res1", "amnt": 2},
+            {"mat2": "res3", "amnt": 6}]},
+    {"name": "recipie2", 
+    "cost": [{"mat1": "res3", "amnt": 4},
+            {"mat2": "res4", "amnt": 2}]}
+]

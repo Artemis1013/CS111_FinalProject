@@ -1,5 +1,5 @@
 body{
-  background-color: #0d191f;
+  background-color: #0c101c;
 }
 h1 {
   text-align: center;
@@ -18,4 +18,7 @@ h1 {
   border-color: #ffffff;
   background-color: #1a283d;
   border-width: 3px;
+}
+.recipieCard{
+  text-align: center;
 }
