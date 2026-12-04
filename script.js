@@ -3,30 +3,51 @@ const recipieList = document.getElementById("recipieList");
 let recipieJSON = [];
 
 
-function addListElement(recipie){
-    //console.log(recipie);
+function addListElement(recipieInput){
+    console.log(recipieInput);
+
+    const key = Object.keys(recipieInput)[0]; // get the value of the key for the given recipie
+
+    const recipieData = recipieInput[key]; // grab data from the 
+    console.log(recipieData);
     const listItem = document.createElement('li');
     const newDiv = document.createElement('div');
     const btn1 = document.createElement('button');
     const btn2 = document.createElement('button');
-    const txt = document.createElement('p');
+    const input = document.createElement('input');
+    const txtTitle = document.createElement('p');
+    const txtRes = document.createElement('p');
     
     newDiv.className = 'recipieCard';
     btn1.className = 'incDecButton';
     btn2.className = 'incDecButton';
-    txt.className = 'recipieP';
+    txtTitle.className = 'recipieTitle';
+    txtRes.className = 'recipieP';
+    input.className = 'counterField';
     listItem.className = 'scrollableRecipies';
 
-    txt.textContent = recipie.name;
+    let materialStr = '';
+    for(let i = 0; i < recipieData.cost.length; i++){
+        materialStr += `${recipieData.cost[i][0]}: ${recipieData.cost[i][1]} `;
+    }
+
+    txtTitle.textContent = key;
+    txtRes.textContent = materialStr;
+    input.value = recipieData.count; // Set initial value to 0
     
     btn1.textContent = '+';
-    btn1.setAttribute("onclick", `increment(${recipie.name})`);
+    // Pass both the recipe's data object and the input box to update the UI
+    btn1.addEventListener("click", () => increment(recipieData, input));
+
     btn2.textContent = '-';
-    btn2.setAttribute("onclick", `decrement(${recipie.name})`);
+    btn2.addEventListener("click", () => decrement(recipieData, input));
     
     newDiv.appendChild(btn1);
+    newDiv.appendChild(input);
     newDiv.appendChild(btn2);
-    newDiv.appendChild(txt);
+
+    newDiv.appendChild(txtTitle);
+    newDiv.appendChild(txtRes);
     listItem.append(newDiv);
     recipieList.appendChild(listItem);
 }
@@ -41,16 +62,14 @@ async function setJson(){
     populateList();
 }
 
-function increment(recipie){
-    console.log('increment');
-    recipieJSON[recipie].count += 1;
-    console.log(recipieJSON[recipie].count);
+function increment(recipieData, inputElement) {
+    recipieData.count += 1;
+    inputElement.value = recipieData.count;
 }
 
-function decrement(recipie){
-    console.log('decrement');
-    if(recipieJSON[recipie].count > 0){
-        recipie.count -= 1;
-        console.log(recipieJSON[recipie].count);
+function decrement(recipieData, inputElement) {
+    if (recipieData.count > 0) {
+        recipieData.count -= 1;
+        inputElement.value = recipieData.count;
     }
 }
