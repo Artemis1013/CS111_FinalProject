@@ -1,15 +1,17 @@
 const FILE_PATH = "./recipies.json";
 const recipieList = document.getElementById("recipieList");
+const materialNeeds = document.getElementById("materialList");
 let recipieJSON = [];
+let materials = [];
 
 
 function addListElement(recipieInput){
-    console.log(recipieInput);
+    //console.log(recipieInput);
 
     const key = Object.keys(recipieInput)[0]; // get the value of the key for the given recipie
 
     const recipieData = recipieInput[key]; // grab data from the 
-    console.log(recipieData);
+    //console.log(recipieData);
     const listItem = document.createElement('li');
     const newDiv = document.createElement('div');
     const btn1 = document.createElement('button');
@@ -28,7 +30,10 @@ function addListElement(recipieInput){
 
     let materialStr = '';
     for(let i = 0; i < recipieData.cost.length; i++){
-        materialStr += `${recipieData.cost[i][0]}: ${recipieData.cost[i][1]} `;
+        materialStr += `${recipieData.cost[i][1]} ${recipieData.cost[i][0]}`;
+        if(i < recipieData.cost.length - 1){
+            materialStr += ", ";
+        }
     }
 
     txtTitle.textContent = key;
@@ -56,20 +61,60 @@ function populateList(){
     recipieJSON.forEach(addListElement);
 }
 
+function recalculateMaterials() {
+    const totals = new Map();
+
+    for (const recipieItem of recipieJSON) {
+        const key = Object.keys(recipieItem)[0];
+        const { count, cost } = recipieItem[key];
+
+        if (count > 0 && Array.isArray(cost)) {
+            for (const [matName, matAmount] of cost) {
+                const currentTotal = totals.get(matName) || 0;
+                totals.set(matName, currentTotal + (count * matAmount));
+            }
+        }
+    }
+
+    materials = Array.from(totals.entries());
+}
+
+function updateMaterialList() {
+    materialNeeds.innerHTML = "";
+
+    if (materials.length === 0) {
+        const emptyMsg = document.createElement("p");
+        emptyMsg.className = "recipieP";
+        emptyMsg.textContent = "No materials required.";
+        materialNeeds.appendChild(emptyMsg);
+        return;
+    }
+
+    for (const [matName, totalAmount] of materials) {
+        const matLine = document.createElement("p");
+        matLine.className = "recipieP";
+        matLine.textContent = `${matName}: ${totalAmount}`;
+        materialNeeds.appendChild(matLine);
+    }
+}
+
 async function setJson(){
     recipieJSON = await fetch(FILE_PATH).then(response=>response.json());
-    console.log(recipieJSON);
     populateList();
 }
 
 function increment(recipieData, inputElement) {
     recipieData.count += 1;
     inputElement.value = recipieData.count;
+    recalculateMaterials()
+    updateMaterialList();
 }
 
 function decrement(recipieData, inputElement) {
     if (recipieData.count > 0) {
         recipieData.count -= 1;
         inputElement.value = recipieData.count;
+        recalculateMaterials()
+        updateMaterialList();
     }
 }
